@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-futurema-f1c81641-00fc-4ecf-9d91-ce3ccb888e76</string>
+    <string name="recaptcha_site_key" translatable="false">6LeYE1MuAAAAAAv7tqDo808wwkVMBDfYEKasS4xX</string>
+</resources>

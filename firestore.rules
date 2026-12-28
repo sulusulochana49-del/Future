@@ -1,0 +1,139 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+        data.fullName is string && data.fullName.size() <= 100 &&
+        data.age is int && data.age >= 5 && data.age <= 120 &&
+        data.location is string && data.location.size() <= 100 &&
+        data.currentStage is string && data.currentStage.size() <= 60 &&
+        data.dreamHeadline is string && data.dreamHeadline.size() <= 160 &&
+        data.language in ['en', 'ml'] &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFuturePlan(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.targetYear is int && data.targetYear >= 2025 && data.targetYear <= 2070 &&
+        data.active is bool &&
+        data.tenthBoard is string && data.tenthBoard.size() <= 50 &&
+        data.tenthStream is string && data.tenthStream.size() <= 80 &&
+        data.tenthTargetScore is int && data.tenthTargetScore >= 0 && data.tenthTargetScore <= 100 &&
+        data.tenthSubjects is list && data.tenthSubjects.size() <= 12 &&
+          (data.tenthSubjects.size() == 0 || data.tenthSubjects[0] is string) &&
+        data.educationPath is string && data.educationPath.size() <= 80 &&
+        data.educationRegion is string && data.educationRegion.size() <= 60 &&
+        data.entranceExam is string && data.entranceExam.size() <= 80 &&
+        data.learningMode is string && data.learningMode.size() <= 50 &&
+        data.careerTrack is string && data.careerTrack.size() <= 80 &&
+        data.careerFocus is string && data.careerFocus.size() <= 100 &&
+        data.answers is map && data.answers.size() <= 80 &&
+        data.lifestyle is map && data.lifestyle.size() <= 20 &&
+        data.financial is map && data.financial.size() <= 20 &&
+        data.timeline is list && data.timeline.size() <= 25 &&
+          (data.timeline.size() == 0 || data.timeline[0] is map) &&
+        data.completionPercent is int && data.completionPercent >= 0 && data.completionPercent <= 100 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFutureReport(data, userId) {
+      return data.userId == userId &&
+        data.planId is string && data.planId.size() >= 1 && data.planId.size() <= 128 &&
+        data.planTitle is string && data.planTitle.size() >= 1 && data.planTitle.size() <= 80 &&
+        data.language in ['en', 'ml'] &&
+        data.visionTitle is string && data.visionTitle.size() >= 1 && data.visionTitle.size() <= 160 &&
+        data.executiveSummary is string && data.executiveSummary.size() >= 1 && data.executiveSummary.size() <= 3000 &&
+        data.careerRoadmap is list && data.careerRoadmap.size() <= 15 &&
+          (data.careerRoadmap.size() == 0 || data.careerRoadmap[0] is string) &&
+        data.educationSteps is list && data.educationSteps.size() <= 15 &&
+          (data.educationSteps.size() == 0 || data.educationSteps[0] is string) &&
+        data.financialStrategy is string && data.financialStrategy.size() <= 2500 &&
+        data.lifestyleInsight is string && data.lifestyleInsight.size() <= 2500 &&
+        data.actionChecklist is list && data.actionChecklist.size() <= 15 &&
+          (data.actionChecklist.size() == 0 || data.actionChecklist[0] is string) &&
+        data.readinessScore is int && data.readinessScore >= 0 && data.readinessScore <= 100 &&
+        data.modelUsed is string && data.modelUsed.size() <= 80 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    match /users/{userId}/profile/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        docId == 'info' &&
+        incoming().keys().hasAll(['userId', 'fullName', 'age', 'location', 'currentStage', 'dreamHeadline', 'language', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'fullName', 'age', 'location', 'currentStage', 'dreamHeadline', 'language', 'email', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        docId == 'info' &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'age', 'location', 'currentStage', 'dreamHeadline', 'language', 'email', 'updatedAt']);
+      allow delete: if isOwner(userId) && docId == 'info';
+    }
+
+    match /users/{userId}/plans/{planId} {
+      allow get: if isOwner(userId) && isValidId(planId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(planId) &&
+        incoming().keys().hasAll(['userId', 'title', 'targetYear', 'active', 'tenthBoard', 'tenthStream', 'tenthTargetScore', 'tenthSubjects', 'educationPath', 'educationRegion', 'entranceExam', 'learningMode', 'careerTrack', 'careerFocus', 'answers', 'lifestyle', 'financial', 'timeline', 'completionPercent', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'title', 'targetYear', 'active', 'tenthBoard', 'tenthStream', 'tenthTargetScore', 'tenthSubjects', 'educationPath', 'educationRegion', 'entranceExam', 'learningMode', 'careerTrack', 'careerFocus', 'answers', 'lifestyle', 'financial', 'timeline', 'completionPercent', 'createdAt', 'updatedAt']) &&
+        isValidFuturePlan(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(planId) &&
+        isValidFuturePlan(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'targetYear', 'active', 'tenthBoard', 'tenthStream', 'tenthTargetScore', 'tenthSubjects', 'educationPath', 'educationRegion', 'entranceExam', 'learningMode', 'careerTrack', 'careerFocus', 'answers', 'lifestyle', 'financial', 'timeline', 'completionPercent', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(planId);
+    }
+
+    match /users/{userId}/reports/{reportId} {
+      allow get: if isOwner(userId) && isValidId(reportId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(reportId) &&
+        incoming().keys().hasAll(['userId', 'planId', 'planTitle', 'language', 'visionTitle', 'executiveSummary', 'careerRoadmap', 'educationSteps', 'financialStrategy', 'lifestyleInsight', 'actionChecklist', 'readinessScore', 'modelUsed', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'planId', 'planTitle', 'language', 'visionTitle', 'executiveSummary', 'careerRoadmap', 'educationSteps', 'financialStrategy', 'lifestyleInsight', 'actionChecklist', 'readinessScore', 'modelUsed', 'createdAt']) &&
+        isValidFutureReport(incoming(), userId);
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(reportId);
+    }
+  }
+}

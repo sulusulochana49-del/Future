@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="future_bg_void">#060913</color>
+    <color name="future_bg_navy">#0B1120</color>
+    <color name="future_blue">#2979FF</color>
+    <color name="future_cyan">#00E5FF</color>
+    <color name="future_purple">#8B5CF6</color>
+</resources>

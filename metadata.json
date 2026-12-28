@@ -1,0 +1,6 @@
+{
+  "name": "Future Map",
+  "description": "FUTURE MAP by Futuristic Ideas — Your Life. Your Goals. Your Future. Plan education, careers, dream lifestyle, finances, timeline, and AI-powered future reports in English and Malayalam.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

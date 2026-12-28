@@ -1,0 +1,87 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Personal profile and language preferences for a Future Map user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "fullName": { "type": "string", "description": "Display name." },
+        "age": { "type": "integer", "description": "User age in years." },
+        "location": { "type": "string", "description": "City or district." },
+        "currentStage": { "type": "string", "description": "Current education or career stage." },
+        "dreamHeadline": { "type": "string", "description": "Short personal future motto." },
+        "language": { "type": "string", "enum": ["en", "ml"], "description": "UI and AI report language." },
+        "email": { "type": "string", "description": "Optional owner-only email address." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "fullName", "age", "location", "currentStage", "dreamHeadline", "language", "createdAt", "updatedAt"]
+    },
+    "FuturePlan": {
+      "title": "FuturePlan",
+      "description": "A saved multi-section future life plan containing 10th class, education, career, 40+ questions, lifestyle, finance, and timeline.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Plan title." },
+        "targetYear": { "type": "integer", "description": "Target horizon year." },
+        "active": { "type": "boolean", "description": "Whether this plan is currently selected." },
+        "tenthBoard": { "type": "string", "description": "Selected 10th class board." },
+        "tenthStream": { "type": "string", "description": "Selected post-10th stream." },
+        "tenthTargetScore": { "type": "integer", "description": "Target board percentage." },
+        "tenthSubjects": { "type": "array", "description": "Selected favorite or focus subjects." },
+        "educationPath": { "type": "string", "description": "Selected higher education pathway." },
+        "educationRegion": { "type": "string", "description": "Preferred study region." },
+        "entranceExam": { "type": "string", "description": "Target entrance exam or track." },
+        "learningMode": { "type": "string", "description": "Preferred learning style." },
+        "careerTrack": { "type": "string", "description": "Selected primary career track." },
+        "careerFocus": { "type": "string", "description": "Preferred specialization or work focus." },
+        "answers": { "type": "object", "description": "Map of question IDs (q01..q45) to selected option IDs." },
+        "lifestyle": { "type": "object", "description": "Dream lifestyle selections map." },
+        "financial": { "type": "object", "description": "Financial goals map." },
+        "timeline": { "type": "array", "description": "List of timeline milestone maps." },
+        "completionPercent": { "type": "integer", "description": "Overall completion percentage 0..100." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "targetYear", "active", "tenthBoard", "tenthStream", "tenthTargetScore", "tenthSubjects", "educationPath", "educationRegion", "entranceExam", "learningMode", "careerTrack", "careerFocus", "answers", "lifestyle", "financial", "timeline", "completionPercent", "createdAt", "updatedAt"]
+    },
+    "FutureReport": {
+      "title": "FutureReport",
+      "description": "Personalized AI-generated future report saved for a plan.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "planId": { "type": "string", "description": "Referenced FuturePlan document ID." },
+        "planTitle": { "type": "string", "description": "Snapshot of the plan title." },
+        "language": { "type": "string", "enum": ["en", "ml"], "description": "Report language." },
+        "visionTitle": { "type": "string", "description": "Headline vision title." },
+        "executiveSummary": { "type": "string", "description": "Executive summary paragraph." },
+        "careerRoadmap": { "type": "array", "description": "Ordered career roadmap steps." },
+        "educationSteps": { "type": "array", "description": "Ordered education action steps." },
+        "financialStrategy": { "type": "string", "description": "Personalized financial guidance." },
+        "lifestyleInsight": { "type": "string", "description": "Dream lifestyle alignment insight." },
+        "actionChecklist": { "type": "array", "description": "Immediate 30-day action checklist." },
+        "readinessScore": { "type": "integer", "description": "Calculated readiness score 0..100." },
+        "modelUsed": { "type": "string", "description": "Gemini model identifier used." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "planId", "planTitle", "language", "visionTitle", "executiveSummary", "careerRoadmap", "educationSteps", "financialStrategy", "lifestyleInsight", "actionChecklist", "readinessScore", "modelUsed", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-only user profile document (docId = info)."
+    },
+    "/users/{userId}/plans/{planId}": {
+      "schema": { "$ref": "#/entities/FuturePlan" },
+      "description": "User's saved future life plans."
+    },
+    "/users/{userId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/FutureReport" },
+      "description": "User's saved AI-generated future reports."
+    }
+  }
+}
